@@ -39,4 +39,23 @@ server process. Each remote port forwards to the configured port on
 running if a different port is already occupied. Remote ports range from 1024
 through 65535, excluding control port 7835.
 
+## GitHub Actions
+
+On branch pushes and pull requests, CI checks formatting, runs the test suite
+on Linux, and compiles release binaries for all 11 Linux, macOS, and Windows
+targets. The **Artifacts** section of each CI run contains one archive per
+target. Each archive includes the executable and the MIT license.
+
+To publish a release, open **Actions → Release → Run workflow**, select a branch,
+and enter a version such as `0.6.0` or `v0.6.0`. Both inputs use the tag `v0.6.0`.
+If the tag exists, the workflow builds its commit. Otherwise, GitHub creates the
+tag at the commit selected when the workflow was started.
+
+The release workflow runs CI for the 11 targets in the
+[official Bore release](https://github.com/ekzhang/bore/releases/tag/v0.6.0).
+Once all builds succeed, the workflow publishes the archives to the tagged
+GitHub Release. Windows uses `.zip`, while Linux and macOS use `.tar.gz`.
+Archive names follow `bore-<tag>-<target>.<extension>`. GitHub reports a SHA-256
+digest for each uploaded archive.
+
 Based on [ekzhang/bore](https://github.com/ekzhang/bore), under the [MIT license](LICENSE).
