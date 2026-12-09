@@ -1,0 +1,14 @@
+[[tunnels]]
+description = "Servidor Minecraft Java"
+local_port = 25565
+remote_port = 25565
+
+[[tunnels]]
+description = "Painel de desenvolvimento"
+local_port = 3000
+remote_port = 8080
+
+[[tunnels]]
+description = "API de testes"
+local_port = 5000
+remote_port = 9000
