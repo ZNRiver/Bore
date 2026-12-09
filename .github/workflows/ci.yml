@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to build
+        type: string
+      tag:
+        description: Release tag used to name the archives
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+      - name: Set up Rust
+        run: rustup toolchain install stable --profile minimal --component rustfmt --no-self-update
+      - name: Check formatting
+        run: cargo +stable fmt --all -- --check
+      - name: Run tests
+        run: cargo +stable test --locked
+
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            runner: macos-15
+          - target: x86_64-apple-darwin
+            runner: macos-15-intel
+          - target: i686-pc-windows-msvc
+            runner: windows-2022
+          - target: x86_64-pc-windows-msvc
+            runner: windows-2022
+          - target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04
+          - target: arm-unknown-linux-gnueabi
+            runner: ubuntu-24.04
+          - target: arm-unknown-linux-musleabi
+            runner: ubuntu-24.04
+          - target: armv7-unknown-linux-gnueabihf
+            runner: ubuntu-24.04
+          - target: armv7-unknown-linux-musleabihf
+            runner: ubuntu-24.04
+          - target: i686-unknown-linux-musl
+            runner: ubuntu-24.04
+          - target: x86_64-unknown-linux-musl
+            runner: ubuntu-24.04
+    env:
+      TARGET: ${{ matrix.target }}
+      TAG: ${{ inputs.tag || format('ci-{0}', github.sha) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+      - name: Set up Rust
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal --target "$TARGET" --no-self-update
+      - name: Build Linux binary
+        if: runner.os == 'Linux'
+        run: |
+          # Cross 0.2.5 predates the Rust 1.85 toolchain changes.
+          cargo +stable install cross --locked --git https://github.com/cross-rs/cross \
+            --rev 1d07d3f9cc465c435256f1aabc1d18024517891a
+          cross +stable build --locked --release --target "$TARGET" --bin bore
+      - name: Build macOS or Windows binary
+        if: runner.os != 'Linux'
+        shell: bash
+        run: cargo +stable build --locked --release --target "$TARGET" --bin bore
+      - name: Package macOS or Linux binary
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p dist
+          tar -czf "dist/bore-${TAG}-${TARGET}.tar.gz" \
+            LICENSE -C "target/$TARGET/release" bore
+      - name: Package Windows binary
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist | Out-Null
+          $archive = "dist/bore-$env:TAG-$env:TARGET.zip"
+          $files = @('LICENSE', "target/$env:TARGET/release/bore.exe")
+          Compress-Archive -LiteralPath $files -DestinationPath $archive
+      - name: Upload archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
