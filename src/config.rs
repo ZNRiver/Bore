@@ -1,4 +1,10 @@
-use std::{collections::HashSet, fs, path::Path, sync::Arc};
+use std::{
+    collections::HashSet,
+    fs,
+    io::{ErrorKind, Write},
+    path::Path,
+    sync::Arc,
+};
 
 use anyhow::{bail, ensure, Context, Result};
 use bore_cli::{client::Client, shared::CONTROL_PORT};
@@ -49,9 +55,34 @@ impl Config {
     }
 }
 
+fn create_example(path: &Path) -> Result<()> {
+    if let Some(parent) = path.parent().filter(|parent| !parent.as_os_str().is_empty()) {
+        fs::create_dir_all(parent)
+            .with_context(|| format!("could not create directory {}", parent.display()))?;
+    }
+
+    let mut file = fs::File::create_new(path)
+        .with_context(|| format!("could not create {}", path.display()))?;
+    if let Err(error) = file.write_all(include_bytes!("../bore.example.toml")) {
+        drop(file);
+        let _ = fs::remove_file(path);
+        return Err(error).with_context(|| format!("could not write {}", path.display()));
+    }
+    Ok(())
+}
+
 pub async fn connect(path: &Path, host: String, secret: String) -> Result<()> {
-    let contents =
-        fs::read_to_string(path).with_context(|| format!("could not read {}", path.display()))?;
+    let contents = match fs::read_to_string(path) {
+        Err(error) if error.kind() == ErrorKind::NotFound => {
+            create_example(path)?;
+            println!(
+                "Created {} with example tunnels. Edit the file and run Bore again.",
+                path.display()
+            );
+            return Ok(());
+        }
+        result => result.with_context(|| format!("could not read {}", path.display()))?,
+    };
     let config: Config =
         toml::from_str(&contents).with_context(|| format!("could not parse {}", path.display()))?;
     config

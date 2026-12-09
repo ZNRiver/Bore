@@ -25,8 +25,10 @@ authenticated client requests it.
 
 ## Client
 
-Copy [bore.example.toml](bore.example.toml) to `bore.toml`. Each tunnel defines
-a description, a local port on the client, and a remote port on the VPS.
+If the client configuration is missing, Bore creates it from
+[bore.example.toml](bore.example.toml) and exits. Edit the generated file and run
+the same command again to connect. Each tunnel defines a description, a local
+port on the client, and a remote port on the VPS.
 
 ```sh
 bore 203.0.113.10 YOUR_SECRET
