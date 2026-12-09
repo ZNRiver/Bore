@@ -54,11 +54,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
-          pattern: bore-*
+          pattern: bore-*.zip
           path: dist
           merge-multiple: true
+          skip-decompress: true
       - name: Publish release with binaries
         env:
           GH_TOKEN: ${{ github.token }}
@@ -66,4 +67,4 @@ jobs:
           TAG: ${{ needs.prepare.outputs.tag }}
           SOURCE_SHA: ${{ needs.prepare.outputs.sha }}
         run: |
-          gh release create "$TAG" --target "$SOURCE_SHA" --generate-notes dist/*
+          gh release create "$TAG" --target "$SOURCE_SHA" --generate-notes dist/*.zip

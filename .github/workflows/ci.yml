@@ -62,7 +62,7 @@ jobs:
             runner: ubuntu-24.04
     env:
       TARGET: ${{ matrix.target }}
-      TAG: ${{ inputs.tag || format('ci-{0}', github.sha) }}
+      ARCHIVE: dist/bore-${{ inputs.tag || format('ci-{0}', github.sha) }}-${{ matrix.target }}.zip
     steps:
       - uses: actions/checkout@v4
         with:
@@ -87,20 +87,17 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           mkdir -p dist
-          tar -czf "dist/bore-${TAG}-${TARGET}.tar.gz" \
-            LICENSE -C "target/$TARGET/release" bore
+          zip -j "$ARCHIVE" LICENSE "target/$TARGET/release/bore"
       - name: Package Windows binary
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path dist | Out-Null
-          $archive = "dist/bore-$env:TAG-$env:TARGET.zip"
           $files = @('LICENSE', "target/$env:TARGET/release/bore.exe")
-          Compress-Archive -LiteralPath $files -DestinationPath $archive
+          Compress-Archive -LiteralPath $files -DestinationPath $env:ARCHIVE
       - name: Upload archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: bore-${{ matrix.target }}
-          path: dist/*
+          path: ${{ env.ARCHIVE }}
+          archive: false
           if-no-files-found: error
-          compression-level: 0
