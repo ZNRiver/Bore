@@ -45,8 +45,8 @@ through 65535, excluding control port 7835.
 
 On branch pushes and pull requests, CI checks formatting, runs the test suite
 on Linux, and compiles release binaries for all 11 Linux, macOS, and Windows
-targets. The **Artifacts** section of each CI run contains one archive per
-target. Extract the `.zip` once to get `bore` (Linux and macOS) or `bore.exe`
+targets. The **Artifacts** section of each CI run contains one `bore-<target>.zip`
+per target. Extract it once to get `bore` (Linux and macOS) or `bore.exe`
 (Windows) alongside the MIT license.
 
 To publish a release, open **Actions → Release → Run workflow**, select a branch,
@@ -57,7 +57,7 @@ tag at the commit selected when the workflow was started.
 The release workflow runs CI for the 11 targets in the
 [official Bore release](https://github.com/ekzhang/bore/releases/tag/v0.6.0).
 Once all builds succeed, the workflow publishes the archives to the tagged
-GitHub Release. Archive names follow `bore-<tag>-<target>.zip`. GitHub reports a SHA-256
-digest for each uploaded archive.
+GitHub Release. Archive names follow `bore-<tag>-<target>.zip`. GitHub reports
+a SHA-256 digest for each uploaded archive.
 
 Based on [ekzhang/bore](https://github.com/ekzhang/bore), under the [MIT license](LICENSE).

@@ -62,7 +62,7 @@ jobs:
             runner: ubuntu-24.04
     env:
       TARGET: ${{ matrix.target }}
-      ARCHIVE: dist/bore-${{ inputs.tag || format('ci-{0}', github.sha) }}-${{ matrix.target }}.zip
+      ARCHIVE: dist/bore-${{ inputs.tag && format('{0}-', inputs.tag) || '' }}${{ matrix.target }}.zip
     steps:
       - uses: actions/checkout@v4
         with:
