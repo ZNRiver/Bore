@@ -15,7 +15,9 @@ fn creates_client_config_without_overwriting_it(
     let config_path = directory.join(config_path);
 
     let mut command = Command::new(env!("CARGO_BIN_EXE_bore"));
-    command.current_dir(&directory).args(["203.0.113.10", "test"]);
+    command
+        .current_dir(&directory)
+        .args(["203.0.113.10", "test"]);
     if let Some(path) = config_arg {
         command.args(["--config", path]);
     }
